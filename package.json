@@ -1,10 +1,11 @@
 {
   "name": "ts-store",
   "version": "1.0.0",
-  "description": "TS Store - متجر خرائط وسيارات FiveM",
+  "description": "TS Store",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "postinstall": "node -e \"const fs=require('fs');const p=require('path');const src=p.join('.','index.html');const dst=p.join(__dirname,'index.html');if(fs.existsSync(src)){fs.copyFileSync(src,dst);console.log('✅ index.html copied');}else{console.log('⚠️ index.html not found at '+src)}\""
   },
   "dependencies": {
     "express": "^4.18.2",
