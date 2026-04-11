@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TS Store</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0a;--bg2:#111;--card:#161616;--card2:#1c1c1c;--border:#2a2a2a;--text:#f0f0f0;--muted:#888;--red:#dc2626;--red2:#b91c1c;--red-glow:rgba(220,38,38,.25);--red-light:#ef4444;--store-color:#fff}
+*{margin:0;padding:0;box-sizing:border-box;scroll-behavior:smooth}
+body.light-mode{--bg:#f5f5f5;--bg2:#eee;--card:#fff;--card2:#fafafa;--border:#ddd;--text:#1a1a1a;--muted:#666;--store-color:#000}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;transition:background .4s,color .4s}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--red);border-radius:3px}
+.page{display:none;animation:fadeUp .4s ease}.page.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.glass{background:rgba(22,22,22,.85);backdrop-filter:blur(12px)}
+body.light-mode .glass{background:rgba(255,255,255,.85)}
+.btn-red{background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;border:none;padding:10px 28px;border-radius:10px;font-family:'Cairo';font-weight:700;cursor:pointer;transition:all .3s;font-size:15px}
+.btn-red:hover{transform:translateY(-2px);box-shadow:0 8px 25px var(--red-glow)}
+.btn-red:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn-outline{border:1.5px solid var(--border);background:transparent;color:var(--text);padding:10px 28px;border-radius:10px;font-family:'Cairo';font-weight:600;cursor:pointer;transition:all .3s;font-size:15px}
+.btn-outline:hover{border-color:var(--red);color:var(--red)}
+.input-field{width:100%;padding:12px 16px;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;color:var(--text);font-family:'Cairo';font-size:14px;transition:border .3s;outline:none}
+.input-field:focus{border-color:var(--red)}.input-field::placeholder{color:var(--muted)}
+.badge{display:inline-flex;align-items:center;justify-content:center;background:var(--red);color:#fff;font-size:11px;font-weight:700;width:18px;height:18px;border-radius:50%;position:absolute;top:-6px;left:-6px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;transition:all .35s}
+.card:hover{border-color:var(--red);transform:translateY(-4px);box-shadow:0 12px 35px rgba(0,0,0,.5)}
+.eye-btn{position:absolute;top:10px;left:10px;width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.1);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;transition:all .3s;font-size:14px}
+.card:hover .eye-btn{opacity:1}.eye-btn:hover{background:var(--red);border-color:var(--red)}
+.panel-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);z-index:100;display:none;animation:fadeIn .2s}.panel-overlay.active{display:flex;align-items:center;justify-content:center}
+.panel-box{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px;width:90%;max-width:520px;max-height:85vh;overflow-y:auto;animation:fadeUp .3s}
+.dropdown{position:absolute;top:100%;right:0;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:8px 0;min-width:200px;box-shadow:0 15px 40px rgba(0,0,0,.5);display:none;animation:slideDown .25s;z-index:60}.dropdown.show{display:block}
+.dropdown a,.dropdown button{display:flex;align-items:center;gap:10px;padding:10px 20px;color:var(--text);text-decoration:none;font-size:14px;font-weight:500;transition:all .2s;width:100%;border:none;background:none;cursor:pointer;font-family:'Cairo'}
+.dropdown a:hover,.dropdown button:hover{background:var(--red);color:#fff;border-radius:0}
+.nav-link{padding:8px 18px;border-radius:8px;color:var(--muted);font-weight:600;font-size:14px;transition:all .3s;cursor:pointer;border:none;background:none;font-family:'Cairo'}
+.nav-link:hover,.nav-link.active{color:var(--red);background:rgba(220,38,38,.1)}
+.discount-badge{position:absolute;top:10px;right:10px;background:linear-gradient(135deg,var(--red),#ff4444);color:#fff;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:700;z-index:2}
+.category-card{background:linear-gradient(135deg,var(--card),var(--card2));border:1px solid var(--border);border-radius:16px;padding:30px;text-align:center;cursor:pointer;transition:all .4s}
+.category-card:hover{border-color:var(--red);transform:scale(1.03);box-shadow:0 0 30px var(--red-glow)}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:24px;text-align:center;transition:all .3s}.stat-card:hover{border-color:var(--red)}
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--card);border:1px solid var(--red);color:var(--text);padding:14px 28px;border-radius:12px;font-weight:600;font-size:14px;z-index:200;transition:transform .4s;box-shadow:0 10px 30px rgba(0,0,0,.5)}.toast.show{transform:translateX(-50%) translateY(0)}
+.footer-gradient{background:linear-gradient(180deg,transparent,rgba(220,38,38,.05) 50%,rgba(220,38,38,.1))}
+.shimmer-text{background:linear-gradient(90deg,var(--text),var(--red-light),var(--text));background-size:200% 100%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shimmer 3s infinite}
+.permission-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;transition:all .3s;border:1px solid var(--border);background:var(--bg)}.permission-chip.active{border-color:var(--red);background:rgba(220,38,38,.15);color:var(--red-light)}
+.img-slot{width:100%;aspect-ratio:1;border:2px dashed var(--border);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all .3s;overflow:hidden;position:relative}
+.img-slot:hover{border-color:var(--red)}.img-slot.filled{border-style:solid;border-color:var(--red)}
+.img-slot img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.img-slot .remove-img{position:absolute;top:4px;left:4px;width:20px;height:20px;border-radius:50%;background:var(--red);color:#fff;border:none;cursor:pointer;display:none;align-items:center;justify-content:center;font-size:10px;z-index:2}
+.img-slot.filled .remove-img{display:flex}
+.star-rating i{cursor:pointer;transition:color .2s;font-size:20px}
+.theme-btn{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .3s;font-size:14px}
+.theme-btn:hover{border-color:var(--red);color:var(--red)}
+.loader{width:40px;height:40px;border:3px solid var(--border);border-top-color:var(--red);border-radius:50%;animation:spin .8s linear infinite;margin:40px auto}
+</style>
+</head>
+<body>
+
+<!-- شاشة التحميل -->
+<div id="loadingScreen" style="position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px">
+  <div class="loader"></div>
+  <p style="color:var(--muted);font-size:14px">جاري تحميل المتجر...</p>
+</div>
+
+<nav class="glass fixed top-0 left-0 right-0 z-50 border-b border-[var(--border)]">
+<div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+<div class="flex items-center gap-3 cursor-pointer" onclick="go('home')">
+<img id="navLogo" src="https://i.ibb.co/5gPNDSwG/TS-copy.png" alt="" class="w-9 h-9 rounded-lg">
+<span class="text-lg font-black"><span style="color:var(--red)">TS</span> <span style="color:var(--store-color)">Store</span></span>
+</div>
+<div class="hidden md:flex items-center gap-2">
+<button class="nav-link" onclick="go('home')" data-nav="home">الرئيسية</button>
+<button class="nav-link" onclick="go('products')" data-nav="products">المنتجات</button>
+<div class="relative">
+<button class="nav-link" onclick="toggleDD('otherDD')">أخرى <i class="fas fa-chevron-down text-[10px] mr-1"></i></button>
+<div class="dropdown" id="otherDD">
+<a onclick="go('terms');closeDD()"><i class="fas fa-gavel w-5"></i>الشروط والقوانين</a>
+<a onclick="go('about');closeDD()"><i class="fas fa-users w-5"></i>من نحن</a>
+<a onclick="go('reviews');closeDD()"><i class="fas fa-star w-5"></i>تقييم العملاء</a>
+<a onclick="go('offers');closeDD()"><i class="fas fa-tags w-5"></i>العروض</a>
+<a onclick="go('contact');closeDD()"><i class="fas fa-envelope w-5"></i>تواصل معنا</a>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<button class="theme-btn" onclick="toggleTheme()" title="تبديل الوضع"><i class="fas fa-sun" id="themeIcon"></i></button>
+<div class="relative cursor-pointer" onclick="go('cart')">
+<i class="fas fa-shopping-cart text-lg text-[var(--muted)] hover:text-[var(--red)] transition"></i>
+<span class="badge" id="cartBadge" style="display:none">0</span>
+</div>
+<div class="relative">
+<button class="flex items-center gap-2 text-[var(--muted)] hover:text-[var(--red)] transition" onclick="toggleDD('accountDD')">
+<i class="fas fa-user-circle text-xl"></i>
+<span class="hidden sm:inline text-sm font-semibold" id="accountName">الحساب</span>
+</button>
+<div class="dropdown" id="accountDD">
+<div id="loggedOutMenu"><a onclick="go('login');closeDD()"><i class="fas fa-sign-in-alt w-5"></i>تسجيل الدخول</a><a onclick="go('register');closeDD()"><i class="fas fa-user-plus w-5"></i>إنشاء حساب</a></div>
+<div id="loggedInMenu" style="display:none"><a onclick="go('orders');closeDD()"><i class="fas fa-receipt w-5"></i>طلباتي</a><a id="adminPanelBtn" onclick="go('dashboard');closeDD()" style="display:none"><i class="fas fa-cog w-5"></i>لوحة التحكم</a><button onclick="logout();closeDD()"><i class="fas fa-sign-out-alt w-5"></i>تسجيل خروج</button></div>
+</div>
+</div>
+</div>
+</div>
+</nav>
+
+<main class="pt-16 min-h-screen">
+
+<!-- الرئيسية -->
+<div class="page active" id="page-home">
+<section class="relative overflow-hidden">
+<div class="absolute inset-0 bg-gradient-to-b from-red-900/20 via-transparent to-transparent"></div>
+<div class="absolute top-20 left-10 w-72 h-72 bg-red-600/10 rounded-full blur-3xl"></div>
+<div class="max-w-4xl mx-auto px-4 pt-20 pb-16 text-center relative z-10">
+<div class="mb-8 inline-block" style="animation:float 3s ease-in-out infinite"><img id="heroLogo" src="https://i.ibb.co/5gPNDSwG/TS-copy.png" class="w-28 h-28 rounded-2xl shadow-2xl"></div>
+<h1 class="text-5xl md:text-7xl font-black mb-4 shimmer-text">TS Store</h1>
+<p class="text-lg md:text-xl text-[var(--muted)] mb-10 max-w-xl mx-auto leading-relaxed">متجرك المفضل لخرائط وسيارات FiveM بأعلى جودة وأفضل الأسعار</p>
+<div class="flex items-center justify-center gap-4 flex-wrap">
+<button class="btn-red text-lg px-10 py-3" onclick="go('products')"><i class="fas fa-store ml-2"></i>المنتجات</button>
+<button class="btn-outline text-lg px-10 py-3" onclick="go('contact')"><i class="fas fa-headset ml-2"></i>تواصل معنا</button>
+</div>
+</div>
+</section>
+<section class="max-w-6xl mx-auto px-4 py-16">
+<h2 class="text-3xl font-bold text-center mb-12">خدماتنا <span class="text-[var(--red)]">المتميزة</span></h2>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-5">
+<div class="card p-6 text-center group"><div class="w-14 h-14 rounded-xl bg-red-600/10 flex items-center justify-center mx-auto mb-4 group-hover:bg-red-600/20 transition"><i class="fas fa-shield-alt text-2xl text-[var(--red)]"></i></div><h3 class="font-bold mb-2 text-sm">حماية متقدمة</h3><p class="text-xs text-[var(--muted)]">حماية كاملة لمنتجاتك</p></div>
+<div class="card p-6 text-center group"><div class="w-14 h-14 rounded-xl bg-red-600/10 flex items-center justify-center mx-auto mb-4 group-hover:bg-red-600/20 transition"><i class="fas fa-bolt text-2xl text-[var(--red)]"></i></div><h3 class="font-bold mb-2 text-sm">توصيل سريع</h3><p class="text-xs text-[var(--muted)]">استلام فوري للمنتج</p></div>
+<div class="card p-6 text-center group"><div class="w-14 h-14 rounded-xl bg-red-600/10 flex items-center justify-center mx-auto mb-4 group-hover:bg-red-600/20 transition"><i class="fas fa-headset text-2xl text-[var(--red)]"></i></div><h3 class="font-bold mb-2 text-sm">دعم فني 24/7</h3><p class="text-xs text-[var(--muted)]">دعم متواصل على مدار الساعة</p></div>
+<div class="card p-6 text-center group"><div class="w-14 h-14 rounded-xl bg-red-600/10 flex items-center justify-center mx-auto mb-4 group-hover:bg-red-600/20 transition"><i class="fas fa-undo text-2xl text-[var(--red)]"></i></div><h3 class="font-bold mb-2 text-sm">استرجاع سهل</h3><p class="text-xs text-[var(--muted)]">ضمان استرجاع المنتج</p></div>
+</div>
+</section>
+<section class="max-w-6xl mx-auto px-4 pb-20">
+<h2 class="text-3xl font-bold text-center mb-12">تصفح <span class="text-[var(--red)]">الفئات</span></h2>
+<div class="grid md:grid-cols-2 gap-6">
+<div class="category-card" onclick="go('products','maps')"><div class="w-20 h-20 rounded-2xl bg-red-600/10 flex items-center justify-center mx-auto mb-5"><i class="fas fa-map text-4xl text-[var(--red)]"></i></div><h3 class="text-2xl font-bold mb-2">الخرائط</h3><p class="text-[var(--muted)] text-sm">مجموعة متنوعة من خرائط FiveM الاحترافية</p><div class="mt-5 text-[var(--red)] font-semibold text-sm">تصفح الآن <i class="fas fa-arrow-left mr-1"></i></div></div>
+<div class="category-card" onclick="go('products','cars')"><div class="w-20 h-20 rounded-2xl bg-red-600/10 flex items-center justify-center mx-auto mb-5"><i class="fas fa-car text-4xl text-[var(--red)]"></i></div><h3 class="text-2xl font-bold mb-2">السيارات</h3><p class="text-[var(--muted)] text-sm">سيارات FiveM بجودة عالية وتفاصيل دقيقة</p><div class="mt-5 text-[var(--red)] font-semibold text-sm">تصفح الآن <i class="fas fa-arrow-left mr-1"></i></div></div>
+</div>
+</section>
+</div>
+
+<!-- المنتجات -->
+<div class="page" id="page-products">
+<div class="max-w-6xl mx-auto px-4 pt-10 pb-20">
+<h1 class="text-3xl font-bold mb-8">المنتجات</h1>
+<div class="grid md:grid-cols-2 gap-5 mb-8">
+<div class="category-card" onclick="filterProducts('maps')" id="cat-maps"><i class="fas fa-map text-3xl text-[var(--red)] mb-3"></i><h3 class="text-xl font-bold">الخرائط</h3></div>
+<div class="category-card" onclick="filterProducts('cars')" id="cat-cars"><i class="fas fa-car text-3xl text-[var(--red)] mb-3"></i><h3 class="text-xl font-bold">السيارات</h3></div>
+</div>
+<div class="relative mb-8"><i class="fas fa-search absolute right-4 top-1/2 -translate-y-1/2 text-[var(--muted)]"></i><input type="text" class="input-field pr-11" placeholder="ابحث عن منتج..." oninput="searchProducts(this.value)" id="searchInput"></div>
+<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5" id="productsGrid"></div>
+<div id="noProducts" class="text-center py-20 text-[var(--muted)]" style="display:none"><i class="fas fa-box-open text-5xl mb-4"></i><p class="text-lg">لا توجد منتجات</p></div>
+</div>
+</div>
+
+<!-- تفاصيل المنتج -->
+<div class="page" id="page-product-detail">
+<div class="max-w-5xl mx-auto px-4 pt-10 pb-20">
+<button class="btn-outline mb-6 text-sm" onclick="go('products')"><i class="fas fa-arrow-right ml-2"></i>رجوع</button>
+<div class="grid md:grid-cols-2 gap-8">
+<div><div class="rounded-2xl overflow-hidden border border-[var(--border)] bg-[var(--card)]"><img id="pd-img" src="" class="w-full h-72 object-cover"></div></div>
+<div>
+<div id="pd-discount" class="inline-block bg-[var(--red)] text-white text-sm font-bold px-3 py-1 rounded-lg mb-3" style="display:none"></div>
+<h1 class="text-3xl font-bold mb-3" id="pd-name"></h1>
+<p class="text-[var(--muted)] mb-5 leading-relaxed" id="pd-desc"></p>
+<div class="mb-5"><h3 class="font-bold mb-2">المميزات:</h3><ul id="pd-features" class="space-y-2"></ul></div>
+<div class="flex items-center gap-4 mb-6"><span class="text-3xl font-black text-[var(--red)]" id="pd-price"></span><span class="text-lg text-[var(--muted)] line-through" id="pd-oldprice" style="display:none"></span></div>
+<button class="btn-red text-lg w-full py-3" onclick="addToCartFromDetail()"><i class="fas fa-cart-plus ml-2"></i>إضافة للسلة</button>
+</div>
+</div>
+</div>
+</div>
+
+<!-- تسجيل الدخول -->
+<div class="page" id="page-login">
+<div class="max-w-md mx-auto px-4 pt-16 pb-20">
+<div class="text-center mb-8"><img id="loginLogo" src="https://i.ibb.co/5gPNDSwG/TS-copy.png" class="w-20 h-20 rounded-2xl mx-auto mb-4"><h1 class="text-2xl font-bold">تسجيل الدخول</h1></div>
+<div class="card p-7">
+<div class="space-y-4 mb-5">
+<div><label class="text-sm font-semibold mb-1 block">البريد الإلكتروني</label><input type="email" class="input-field" id="loginEmail" placeholder="example@email.com"></div>
+<div><label class="text-sm font-semibold mb-1 block">كلمة المرور</label><input type="password" class="input-field" id="loginPass" placeholder="••••••••"></div>
+</div>
+<p class="text-sm text-[var(--red)] cursor-pointer mb-5 text-center hover:underline" onclick="showToast('تواصل مع الإدارة لاستعادة كلمة المرور')">نسيت كلمة المرور؟</p>
+<button class="btn-red w-full py-3 text-lg" onclick="doLogin()" id="loginBtn">تسجيل الدخول</button>
+<div class="flex items-center gap-3 my-6"><div class="flex-1 h-px bg-[var(--border)]"></div><span class="text-sm text-[var(--muted)]">أو</span><div class="flex-1 h-px bg-[var(--border)]"></div></div>
+<div class="grid grid-cols-2 gap-3">
+<button class="btn-outline flex items-center justify-center gap-2" onclick="showToast('قريباً')"><i class="fab fa-google text-red-500"></i>Google</button>
+<button class="btn-outline flex items-center justify-center gap-2" onclick="showToast('قريباً')"><i class="fab fa-discord text-indigo-400"></i>Discord</button>
+</div>
+<p class="text-center text-sm text-[var(--muted)] mt-6">ليس لديك حساب؟ <span class="text-[var(--red)] cursor-pointer font-semibold hover:underline" onclick="go('register')">إنشاء حساب</span></p>
+</div>
+</div>
+</div>
+
+<!-- إنشاء حساب -->
+<div class="page" id="page-register">
+<div class="max-w-md mx-auto px-4 pt-16 pb-20">
+<div class="text-center mb-8"><img id="regLogo" src="https://i.ibb.co/5gPNDSwG/TS-copy.png" class="w-20 h-20 rounded-2xl mx-auto mb-4"><h1 class="text-2xl font-bold">إنشاء حساب جديد</h1></div>
+<div class="card p-7">
+<div class="space-y-4 mb-6">
+<div><label class="text-sm font-semibold mb-1 block">الاسم الكامل</label><input type="text" class="input-field" id="regName" placeholder="اسمك الكامل"></div>
+<div><label class="text-sm font-semibold mb-1 block">البريد الإلكتروني</label><input type="email" class="input-field" id="regEmail" placeholder="example@email.com"></div>
+<div><label class="text-sm font-semibold mb-1 block">كلمة المرور</label><input type="password" class="input-field" id="regPass" placeholder="••••••••"></div>
+</div>
+<button class="btn-red w-full py-3 text-lg" onclick="doRegister()" id="regBtn">إنشاء الحساب</button>
+<p class="text-center text-sm text-[var(--muted)] mt-6">لديك حساب؟ <span class="text-[var(--red)] cursor-pointer font-semibold hover:underline" onclick="go('login')">تسجيل الدخول</span></p>
+</div>
+</div>
+</div>
+
+<!-- الطلبات -->
+<div class="page" id="page-orders">
+<div class="max-w-4xl mx-auto px-4 pt-10 pb-20">
+<h1 class="text-3xl font-bold mb-8"><i class="fas fa-receipt text-[var(--red)] ml-3"></i>طلباتي</h1>
+<div id="ordersList"></div>
+<div id="noOrders" class="text-center py-20 text-[var(--muted)]"><i class="fas fa-inbox text-5xl mb-4"></i><p class="text-lg">لا توجد طلبات</p></div>
+</div>
+</div>
+
+<!-- الشروط -->
+<div class="page" id="page-terms">
+<div class="max-w-3xl mx-auto px-4 pt-10 pb-20">
+<h1 class="text-3xl font-bold mb-8"><i class="fas fa-gavel text-[var(--red)] ml-3"></i>الشروط والقوانين</h1>
+<div class="card p-8 space-y-6 text-[var(--muted)] leading-relaxed">
+<div><h3 class="text-[var(--text)] font-bold text-lg mb-2">1. سياسة الاستخدام</h3><p>يُمنع استخدام المنتجات لأغراض غير مشروعة.</p></div>
+<div><h3 class="text-[var(--text)] font-bold text-lg mb-2">2. سياسة الاسترجاع</h3><p>يمكن استرجاع المنتج خلال 24 ساعة من الشراء.</p></div>
+<div><h3 class="text-[var(--text)] font-bold text-lg mb-2">3. الملكية الفكرية</h3><p>جميع المنتجات محمية بحقوق الملكية الفكرية.</p></div>
+<div><h3 class="text-[var(--text)] font-bold text-lg mb-2">4. المسؤولية</h3><p>لا نتحمل مسؤولية أي استخدام خاطئ للمنتجات.</p></div>
+<div><h3 class="text-[var(--text)] font-bold text-lg mb-2">5. التعديلات</h3><p>نحتفظ بحق تعديل هذه الشروط في أي وقت.</p></div>
+</div>
+</div>
+</div>
+
+<!-- من نحن -->
+<div class="page" id="page-about">
+<div class="max-w-3xl mx-auto px-4 pt-10 pb-20">
+<h1 class="text-3xl font-bold mb-8"><i class="fas fa-users text-[var(--red)] ml-3"></i>من نحن</h1>
+<div class="card p-8 text-center">
+<img id="aboutLogo" src="https://i.ibb.co/5gPNDSwG/TS-copy.png" class="w-24 h-24 rounded-2xl mx-auto mb-6">
+<h2 class="text-2xl font-bold mb-4">TS Store</h2>
+<p class="text-[var(--muted)] leading-relaxed mb-6">نحن فريق متخصص في تقديم أفضل المنتجات لـ FiveM من خرائط وسيارات بأعلى جودة وأسعار تنافسية.</p>
+<div class="grid grid-cols-3 gap-4 mt-8">
+<div class="stat-card"><div class="text-2xl font-black text-[var(--red)]">500+</div><div class="text-xs text-[var(--muted)] mt-1">منتج</div></div>
+<div class="stat-card"><div class="text-2xl font-black text-[var(--red)]">1K+</div><div class="text-xs text-[var(--muted)] mt-1">عميل</div></div>
+<div class="stat-card"><div class="text-2xl font-black text-[var(--red)]">24/7</div><div class="text-xs text-[var(--muted)] mt-1">دعم</div></div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- تقييم العملاء -->
+<div class="page" id="page-reviews">
+<div class="max-w-4xl mx-auto px-4 pt-10 pb-20">
+<h1 class="text-3xl font-bold mb-8"><i class="fas fa-star text-[var(--red)] ml-3"></i>تقييم العملاء</h1>
+<div class="grid md:grid-cols-2 gap-5" id="reviewsGrid"></div>
+</div>
+</div>
+
+<!-- العروض -->
+<div class="page" id="page-offers">
+<div class="max-w-6xl mx-auto px-4 pt-10 pb-20">
+<h1 class="text-3xl font-bold mb-8"><i class="fas fa-tags text-[var(--red)] ml-3"></i>العروض الحالية</h1>
+<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5" id="offersGrid"></div>
+<div id="noOffers" class="text-center py-20 text-[var(--muted)]"><i class="fas fa-gift text-5xl mb-4"></i><p class="text-lg">لا توجد عروض حالياً</p></div>
+</div>
+</div>
+
+<!-- تواصل معنا -->
+<div class="page" id="page-contact">
+<div class="max-w-2xl mx-auto px-4 pt-10 pb-20">
+<h1 class="text-3xl font-bold mb-8"><i class="fas fa-envelope text-[var(--red)] ml-3"></i>تواصل معنا</h1>
+<div class="card p-8">
+<div class="space-y-4 mb-6">
+<div><label class="text-sm font-semibold mb-1 block">الاسم</label><input type="text" class="input-field" id="contactName" placeholder="اسمك"></div>
+<div><label class="text-sm font-semibold mb-1 block">البريد الإلكتروني</label><input type="email" class="input-field" id="contactEmail" placeholder="example@email.com"></div>
+<div><label class="text-sm font-semibold mb-1 block">الرسالة</label><textarea class="input-field h-32 resize-none" id="contactMsg" placeholder="اكتب رسالتك هنا..."></textarea></div>
+</div>
+<button class="btn-red w-full py-3" onclick="sendContact()" id="contactBtn">إرسال الرسالة</button>
+</div>
+</div>
+</div>
+
+<!-- السلة -->
+<div class="page" id="page-cart">
+<div class="max-w-3xl mx-auto px-4 pt-10 pb-20">
+<h1 class="text-3xl font-bold mb-8"><i class="fas fa-shopping-cart text-[var(--red)] ml-3"></i>سلة التسوق</h1>
+<div id="cartItems"></div>
+<div id="cartEmpty" class="text-center py-20 text-[var(--muted)]"><i class="fas fa-shopping-cart text-5xl mb-4"></i><p class="text-lg">السلة فارغة</p><button class="btn-red mt-4" onclick="go('products')">تصفح المنتجات</button></div>
+<div id="cartFooter" class="card p-6 mt-6" style="display:none">
+<div class="flex gap-3 mb-4"><input type="text" class="input-field" id="discountInput" placeholder="كود الخصم"><button class="btn-red px-6" onclick="applyDiscount()">تطبيق</button></div>
+<div id="discountMsg" class="text-sm mb-3"></div>
+<div class="flex justify-between items-center text-lg font-bold mb-4"><span>المجموع:</span><span class="text-[var(--red)]" id="cartTotal">$0</span></div>
+<button class="btn-red w-full py-3 text-lg" onclick="go('checkout-info')">التالي <i class="fas fa-arrow-left mr-2"></i></button>
+</div>
+</div>
+</div>
+
+<!-- معلومات الدفع -->
+<div class="page" id="page-checkout-info">
+<div class="max-w-2xl mx-auto px-4 pt-10 pb-20">
+<h1 class="text-3xl font-bold mb-6">إتمام الطلب</h1>
+<div class="flex items-center justify-center gap-2 mb-10">
+<div class="w-10 h-10 rounded-full bg-[var(--red)] text-white flex items-center justify-center font-bold">1</div><div class="w-16 h-0.5 bg-[var(--border)]"></div>
+<div class="w-10 h-10 rounded-full border-2 border-[var(--border)] text-[var(--muted)] flex items-center justify-center font-bold">2</div><div class="w-16 h-0.5 bg-[var(--border)]"></div>
+<div class="w-10 h-10 rounded-full border-2 border-[var(--border)] text-[var(--muted)] flex items-center justify-center font-bold">3</div>
+</div>
+<div class="card p-7">
+<h2 class="text-xl font-bold mb-5">المعلومات الشخصية</h2>
+<div class="space-y-4">
+<div><label class="text-sm font-semibold mb-1 block">الاسم الحقيقي</label><input type="text" class="input-field" id="chkName" placeholder="اسمك الحقيقي"></div>
+<div><label class="text-sm font-semibold mb-1 block">اسمك في الديسكورد</label><input type="text" class="input-field" id="chkDiscord" placeholder="example#1234"></div>
+<div><label class="text-sm font-semibold mb-1 block">رقم الهاتف</label><input type="text" class="input-field" id="chkPhone" placeholder="+966 XXX XXX XXXX" oninput="this.value=this.value.replace(/[^0-9+]/g,'')"></div>
+</div>
+<div class="flex gap-3 mt-6"><button class="btn-outline flex-1" onclick="go('cart')">رجوع</button><button class="btn-red flex-1" onclick="go('checkout-pay')">التالي <i class="fas fa-arrow-left mr-2"></i></button></div>
+</div>
+</div>
+</div>
+
+<!-- طريقة الدفع -->
+<div class="page" id="page-checkout-pay">
+<div class="max-w-2xl mx-auto px-4 pt-10 pb-20">
+<h1 class="text-3xl font-bold mb-6">إتمام الطلب</h1>
+<div class="flex items-center justify-center gap-2 mb-10">
+<div class="w-10 h-10 rounded-full bg-[var(--red)] text-white flex items-center justify-center text-xs"><i class="fas fa-check"></i></div><div class="w-16 h-0.5 bg-[var(--red)]"></div>
+<div class="w-10 h-10 rounded-full bg-[var(--red)] text-white flex items-center justify-center font-bold">2</div><div class="w-16 h-0.5 bg-[var(--border)]"></div>
+<div class="w-10 h-10 rounded-full border-2 border-[var(--border)] text-[var(--muted)] flex items-center justify-center font-bold">3</div>
+</div>
+<div class="card p-7" id="payCard"></div>
+</div>
+</div>
+
+<!-- الفاتورة -->
+<div class="page" id="page-checkout-invoice">
+<div class="max-w-2xl mx-auto px-4 pt-10 pb-20">
+<h1 class="text-3xl font-bold mb-6">إتمام الطلب</h1>
+<div class="flex items-center justify-center gap-2 mb-10">
+<div class="w-10 h-10 rounded-full bg-[var(--red)] text-white flex items-center justify-center text-xs"><i class="fas fa-check"></i></div><div class="w-16 h-0.5 bg-[var(--red)]"></div>
+<div class="w-10 h-10 rounded-full bg-[var(--red)] text-white flex items-center justify-center text-xs"><i class="fas fa-check"></i></div><div class="w-16 h-0.5 bg-[var(--red)]"></div>
+<div class="w-10 h-10 rounded-full bg-[var(--red)] text-white flex items-center justify-center font-bold">3</div>
+</div>
+<div class="card p-7" id="invoiceCard"></div>
+</div>
+</div>
+
+<!-- لوحة التحكم -->
+<div class="page" id="page-dashboard">
+<div class="max-w-6xl mx-auto px-4 pt-10 pb-20">
+<h1 class="text-3xl font-bold mb-8"><i class="fas fa-cog text-[var(--red)] ml-3"></i>لوحة التحكم</h1>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+<button class="stat-card hover:border-[var(--red)] cursor-pointer" onclick="showDashTab('stats')"><i class="fas fa-chart-bar text-2xl text-[var(--red)] mb-2"></i><div class="text-sm font-bold">الإحصائيات</div></button>
+<button class="stat-card hover:border-[var(--red)] cursor-pointer" onclick="showDashTab('orders')"><i class="fas fa-receipt text-2xl text-[var(--red)] mb-2"></i><div class="text-sm font-bold">الطلبات</div></button>
+<button class="stat-card hover:border-[var(--red)] cursor-pointer" onclick="showDashTab('products')"><i class="fas fa-box text-2xl text-[var(--red)] mb-2"></i><div class="text-sm font-bold">المنتجات</div></button>
+<button class="stat-card hover:border-[var(--red)] cursor-pointer" onclick="showDashTab('staff')"><i class="fas fa-user-tie text-2xl text-[var(--red)] mb-2"></i><div class="text-sm font-bold">الموظفين</div></button>
+<button class="stat-card hover:border-[var(--red)] cursor-pointer" onclick="showDashTab('members')"><i class="fas fa-users text-2xl text-[var(--red)] mb-2"></i><div class="text-sm font-bold">الأعضاء</div></button>
+<button class="stat-card hover:border-[var(--red)] cursor-pointer" onclick="showDashTab('codes')"><i class="fas fa-ticket-alt text-2xl text-[var(--red)] mb-2"></i><div class="text-sm font-bold">أكواد الخصم</div></button>
+<button class="stat-card hover:border-[var(--red)] cursor-pointer" onclick="showDashTab('payments')"><i class="fas fa-credit-card text-2xl text-[var(--red)] mb-2"></i><div class="text-sm font-bold">طرق الدفع</div></button>
+<button class="stat-card hover:border-[var(--red)] cursor-pointer" onclick="showDashTab('dashReviews')"><i class="fas fa-star text-2xl text-[var(--red)] mb-2"></i><div class="text-sm font-bold">التقييمات</div></button>
+<button class="stat-card hover:border-[var(--red)] cursor-pointer" onclick="showDashTab('settings')"><i class="fas fa-cogs text-2xl text-[var(--red)] mb-2"></i><div class="text-sm font-bold">الإعدادات</div></button>
+</div>
+<div id="dashContent" class="card p-6"></div>
+</div>
+</div>
+
+</main>
+
+<footer class="footer-gradient border-t border-[var(--border)] mt-10">
+<div class="max-w-6xl mx-auto px-4 py-12">
+<div class="grid md:grid-cols-3 gap-8 mb-10">
+<div>
+<div class="flex items-center gap-3 mb-4"><img id="footerLogo" src="https://i.ibb.co/5gPNDSwG/TS-copy.png" class="w-10 h-10 rounded-lg"><span class="text-xl font-black"><span style="color:var(--red)">TS</span> <span style="color:var(--store-color)">Store</span></span></div>
+<p class="text-[var(--muted)] text-sm leading-relaxed">متجرك المفضل لخرائط وسيارات FiveM بأعلى جودة وأفضل الأسعار.</p>
+</div>
+<div>
+<h3 class="font-bold mb-4">روابط سريعة</h3>
+<div class="space-y-2">
+<a class="block text-sm text-[var(--muted)] hover:text-[var(--red)] cursor-pointer transition" onclick="go('products')">المنتجات</a>
+<a class="block text-sm text-[var(--muted)] hover:text-[var(--red)] cursor-pointer transition" onclick="go('offers')">العروض</a>
+<a class="block text-sm text-[var(--muted)] hover:text-[var(--red)] cursor-pointer transition" onclick="go('contact')">تواصل معنا</a>
+<a class="block text-sm text-[var(--muted)] hover:text-[var(--red)] cursor-pointer transition" onclick="go('terms')">الشروط والقوانين</a>
+</div>
+</div>
+<div>
+<h3 class="font-bold mb-4">تواصل معنا</h3>
+<div class="space-y-3">
+<div class="flex items-center gap-3 text-sm text-[var(--muted)]"><i class="fas fa-envelope text-[var(--red)]"></i>ts@gmail.com</div>
+<div class="flex items-center gap-3 text-sm text-[var(--muted)]"><i class="fab fa-discord text-[var(--red)]"></i>TS Store</div>
+</div>
+</div>
+</div>
+<div class="border-t border-[var(--border)] pt-6 flex flex-col md:flex-row items-center justify-between gap-4">
+<p class="text-sm text-[var(--muted)]">جميع الحقوق محفوظة &copy; <span id="footerYear"></span> <span style="color:var(--red)">TS</span> <span style="color:var(--store-color)">Store</span></p>
+<p class="text-sm text-[var(--muted)]">صُنع بـ <i class="fas fa-heart text-[var(--red)]"></i> بواسطة <span style="color:var(--red)">TS</span> <span style="color:var(--store-color)">Store</span> Team</p>
+</div>
+</div>
+</footer>
+
+<div class="panel-overlay" id="globalPanel"><div class="panel-box" id="globalPanelContent"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// =============================================================
+// ===== TS Store - العميل المتصل بالـ API =====
+// كل الداتا تقرأ وتكتب من السيرفر (PostgreSQL)
+// =============================================================
+
+// ===== رابط الـ API تلقائي حسب النطاق =====
+const API = window.location.origin + '/api';
+
+// ===== كاش محلي للداتا =====
+let cachedProducts = [];
+let cachedDiscounts = [];
+let cachedPayments = [];
+let cachedReviews = [];
+let cachedSettings = { siteName: 'TS Store', logoUrl: 'https://i.ibb.co/5gPNDSwG/TS-copy.png' };
+let cachedOrders = [];
+let cachedUsers = [];
+let cachedStaff = [];
+
+// ===== دوال API عامة =====
+async function apiGet(endpoint) {
+  try {
+    const r = await fetch(API + endpoint);
+    if (!r.ok) throw new Error(r.statusText);
+    return await r.json();
+  } catch (e) {
+    console.error('API GET Error:', endpoint, e);
+    return null;
+  }
+}
+
+async function apiPost(endpoint, body) {
+  try {
+    const r = await fetch(API + endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    return await r.json();
+  } catch (e) {
+    console.error('API POST Error:', endpoint, e);
+    return { error: e.message };
+  }
+}
+
+async function apiPut(endpoint, body) {
+  try {
+    const r = await fetch(API + endpoint, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    return await r.json();
+  } catch (e) {
+    console.error('API PUT Error:', endpoint, e);
+    return { error: e.message };
+  }
+}
+
+async function apiDelete(endpoint) {
+  try {
+    const r = await fetch(API + endpoint, { method: 'DELETE' });
+    return await r.json();
+  } catch (e) {
+    console.error('API DELETE Error:', endpoint, e);
+    return { error: e.message };
+  }
+}
+
+// ===== تحميل الداتا الأساسية =====
+async function loadInitialData() {
+  const [settings, products, reviews, discounts, payments] = await Promise.all([
+    apiGet('/settings'),
+    apiGet('/products'),
+    apiGet('/reviews'),
+    apiGet('/discounts'),
+    apiGet('/payments')
+  ]);
+
+  if (settings) cachedSettings = settings;
+  if (products) cachedProducts = products;
+  if (reviews) cachedReviews = reviews;
+  if (discounts) cachedDiscounts = discounts;
+  if (payments) cachedPayments = payments;
+
+  updateBranding();
+  renderProducts();
+  document.getElementById('footerYear').textContent = new Date().getFullYear();
+
+  // إخفاء شاشة التحميل
+  document.getElementById('loadingScreen').style.display = 'none';
+}
+
+// ===== المظهر =====
+let isDark = true;
+function toggleTheme() {
+  isDark = !isDark;
+  document.body.classList.toggle('light-mode', !isDark);
+  document.getElementById('themeIcon').className = isDark ? 'fas fa-sun' : 'fas fa-moon';
+}
+
+// ===== الشعار والاسم =====
+function updateBranding() {
+  const s = cachedSettings;
+  document.querySelectorAll('#navLogo,#heroLogo,#loginLogo,#regLogo,#aboutLogo,#footerLogo').forEach(img => { if (img) img.src = s.logoUrl || ''; });
+}
+
+// ===== التنقل =====
+let currentPage = 'home', currentFilter = 'all', selectedProductId = null, appliedDiscount = null;
+// السلة محلية لكل مستخدم
+let cart = JSON.parse(localStorage.getItem('ts_cart') || '[]');
+
+function go(page, extra) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const el = document.getElementById('page-' + page);
+  if (el) { el.classList.add('active'); currentPage = page; }
+  closeDD(); window.scrollTo({ top: 0, behavior: 'smooth' });
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+  const m = { home: 'home', products: 'products', login: 'login', register: 'register' };
+  if (m[page]) document.querySelector(`[data-nav="${m[page]}"]`)?.classList.add('active');
+  if (page === 'products') { if (extra === 'maps' || extra === 'cars') filterProducts(extra); else renderProducts(); }
+  if (page === 'cart') renderCart();
+  if (page === 'orders') renderOrders();
+  if (page === 'reviews') renderReviews();
+  if (page === 'offers') renderOffers();
+  if (page === 'dashboard') showDashTab('stats');
+  if (page === 'checkout-pay') renderPayment();
+  if (page === 'checkout-invoice') renderInvoice();
+}
+
+// ===== القوائم =====
+function toggleDD(id) { const d = document.getElementById(id); if (!d) return; const s = d.classList.contains('show'); closeDD(); if (!s) d.classList.add('show'); }
+function closeDD() { document.querySelectorAll('.dropdown').forEach(d => d.classList.remove('show')); }
+document.addEventListener('click', e => { if (!e.target.closest('.relative')) closeDD(); });
+
+// ===== إشعارات =====
+function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3000); }
+
+// ===== بانل =====
+function openPanel(h) { document.getElementById('globalPanelContent').innerHTML = h; document.getElementById('globalPanel').classList.add('active'); }
+function closePanel() { document.getElementById('globalPanel').classList.remove('active'); }
+document.getElementById('globalPanel').addEventListener('click', e => { if (e.target === e.currentTarget) closePanel(); });
+
+// ===== المنتجات =====
+function getPrice(p) { return p.discount ? Math.round(p.price * (1 - p.discount / 100)) : p.price; }
+
+function renderProducts() {
+  const search = (document.getElementById('searchInput')?.value || '').toLowerCase();
+  let f = cachedProducts;
+  if (currentFilter !== 'all') f = f.filter(p => p.category === currentFilter);
+  if (search) f = f.filter(p => p.name.toLowerCase().includes(search));
+  const grid = document.getElementById('productsGrid'), noP = document.getElementById('noProducts');
+  if (!f.length) { grid.innerHTML = ''; noP.style.display = 'block'; return; }
+  noP.style.display = 'none';
+  grid.innerHTML = f.map(p => {
+    const img = (p.images && p.images[0]) || '';
+    const pr = getPrice(p);
+    let ph = `<span class="font-bold text-[var(--red)]">$${pr}</span>`;
+    if (p.discount) ph = `<span class="font-bold text-[var(--red)]">$${pr}</span><span class="text-xs text-[var(--muted)] line-through mr-1">$${p.price}</span>`;
+    return `<div class="card relative group">${p.discount ? `<div class="discount-badge">-${p.discount}%</div>` : ''}<div class="relative"><img src="${img}" class="w-full h-40 object-cover"><button class="eye-btn" onclick="viewProduct(${p.id})"><i class="fas fa-eye"></i></button></div><div class="p-4"><h3 class="font-bold text-sm mb-2 truncate">${p.name}</h3><div class="flex justify-between items-center">${ph}<button class="w-8 h-8 rounded-lg bg-[var(--red)] text-white flex items-center justify-center text-xs hover:scale-110 transition" onclick="addToCart(${p.id})"><i class="fas fa-plus"></i></button></div></div></div>`;
+  }).join('');
+}
+
+function filterProducts(c) { currentFilter = c; document.querySelectorAll('.category-card').forEach(x => x.style.borderColor = ''); document.getElementById('cat-' + c)?.style.setProperty('border-color', 'var(--red)'); renderProducts(); }
+function searchProducts() { renderProducts(); }
+
+function viewProduct(id) {
+  const p = cachedProducts.find(x => x.id === id); if (!p) return;
+  selectedProductId = id;
+  document.getElementById('pd-img').src = (p.images && p.images[0]) || '';
+  document.getElementById('pd-name').textContent = p.name;
+  document.getElementById('pd-desc').textContent = p.desc;
+  const pr = getPrice(p);
+  if (p.discount) { document.getElementById('pd-discount').style.display = 'inline-block'; document.getElementById('pd-discount').textContent = `خصم ${p.discount}%`; document.getElementById('pd-oldprice').style.display = 'inline'; document.getElementById('pd-oldprice').textContent = '$' + p.price; }
+  else { document.getElementById('pd-discount').style.display = 'none'; document.getElementById('pd-oldprice').style.display = 'none'; }
+  document.getElementById('pd-price').textContent = '$' + pr;
+  document.getElementById('pd-features').innerHTML = (p.features || []).map(f => `<li class="flex items-center gap-2 text-sm text-[var(--muted)]"><i class="fas fa-check text-[var(--red)] text-xs"></i>${f}</li>`).join('');
+  go('product-detail');
+}
+
+function addToCartFromDetail() { if (selectedProductId) addToCart(selectedProductId); }
+
+function addToCart(id) {
+  if (cart.find(x => x.id === id)) { showToast('المنتج موجود بالفعل في السلة'); return; }
+  cart.push({ id, qty: 1 }); localStorage.setItem('ts_cart', JSON.stringify(cart)); updateCartBadge(); showToast('تمت الإضافة للسلة');
+}
+
+function updateCartBadge() {
+  const b = document.getElementById('cartBadge');
+  if (cart.length) { b.style.display = 'flex'; b.textContent = cart.length; } else b.style.display = 'none';
+}
+updateCartBadge();
+
+// ===== السلة =====
+function renderCart() {
+  const items = document.getElementById('cartItems'), empty = document.getElementById('cartEmpty'), footer = document.getElementById('cartFooter');
+  appliedDiscount = null;
+  if (!cart.length) { items.innerHTML = ''; empty.style.display = 'block'; footer.style.display = 'none'; return; }
+  empty.style.display = 'none'; footer.style.display = 'block';
+  let total = 0;
+  items.innerHTML = cart.map(c => {
+    const p = cachedProducts.find(x => x.id === c.id); if (!p) return '';
+    const pr = getPrice(p); const img = (p.images && p.images[0]) || ''; total += pr;
+    return `<div class="card p-4 mb-3 flex items-center gap-4"><img src="${img}" class="w-16 h-16 rounded-lg object-cover"><div class="flex-1"><h3 class="font-bold text-sm">${p.name}</h3><div class="text-[var(--red)] font-bold text-sm">$${pr}</div></div><button class="w-8 h-8 rounded-lg bg-red-600/20 text-[var(--red)] flex items-center justify-center hover:bg-red-600 hover:text-white transition" onclick="removeFromCart(${p.id})"><i class="fas fa-trash text-xs"></i></button></div>`;
+  }).join('');
+  document.getElementById('cartTotal').textContent = '$' + total;
+  document.getElementById('discountMsg').innerHTML = '';
+}
+
+function removeFromCart(id) { cart = cart.filter(x => x.id !== id); localStorage.setItem('ts_cart', JSON.stringify(cart)); updateCartBadge(); renderCart(); }
+
+function applyDiscount() {
+  const code = document.getElementById('discountInput').value.trim();
+  const d = cachedDiscounts.find(x => x.code.toLowerCase() === code.toLowerCase());
+  const msg = document.getElementById('discountMsg');
+  if (!d) { msg.innerHTML = '<span class="text-red-400">كود غير صالح</span>'; appliedDiscount = null; renderCart(); return; }
+  appliedDiscount = d; msg.innerHTML = `<span class="text-green-400"><i class="fas fa-check ml-1"></i>تم تطبيق خصم ${d.percent}%</span>`;
+  let total = 0; cart.forEach(c => { const p = cachedProducts.find(x => x.id === c.id); if (p) total += getPrice(p); });
+  document.getElementById('cartTotal').textContent = '$' + Math.round(total * (1 - d.percent / 100));
+}
+
+function getCartTotal() { let t = 0; cart.forEach(c => { const p = cachedProducts.find(x => x.id === c.id); if (p) t += getPrice(p); }); if (appliedDiscount) t = Math.round(t * (1 - appliedDiscount.percent / 100)); return t; }
+
+// ===== الدفع =====
+async function renderPayment() {
+  const pm = await apiGet('/payments');
+  if (pm) cachedPayments = pm;
+  const total = getCartTotal(), card = document.getElementById('payCard');
+  if (!cachedPayments.length) {
+    card.innerHTML = `<div class="text-center py-8 text-[var(--muted)]"><i class="fas fa-credit-card text-4xl mb-3"></i><p>لا توجد طرق دفع. تواصل مع الإدارة.</p><div class="flex gap-3 justify-center mt-6"><button class="btn-outline" onclick="go('home')">الرئيسية</button><button class="btn-red" onclick="go('contact')">تواصل معنا</button></div></div>`; return;
+  }
+  const exact = cachedPayments.find(p => parseFloat(p.price) === total);
+  if (exact) {
+    card.innerHTML = `<div class="text-center py-6"><div class="w-16 h-16 rounded-2xl bg-green-600/20 flex items-center justify-center mx-auto mb-4"><i class="fas fa-check-circle text-3xl text-green-400"></i></div><h3 class="text-xl font-bold mb-2">${exact.name}</h3><p class="text-[var(--muted)] mb-4">المبلغ: <span class="text-[var(--red)] font-bold">$${total}</span></p><a href="${exact.link}" target="_blank" class="btn-red inline-block px-8 py-3 mb-6"><i class="fas fa-external-link-alt ml-2"></i>الدفع عبر ${exact.name}</a><div class="mt-4"><label class="text-sm font-semibold mb-1 block text-right">كود الشراء</label><input type="text" class="input-field text-center" id="purchaseCode" placeholder="أدخل كود الشراء بعد الدفع"></div></div><div class="flex gap-3 mt-6"><button class="btn-outline flex-1" onclick="go('checkout-info')">رجوع</button><button class="btn-red flex-1" onclick="go('checkout-invoice')">التالي <i class="fas fa-arrow-left mr-2"></i></button></div>`;
+  } else {
+    card.innerHTML = `<div class="text-center py-8"><div class="w-16 h-16 rounded-2xl bg-yellow-600/20 flex items-center justify-center mx-auto mb-4"><i class="fas fa-exclamation-triangle text-3xl text-yellow-400"></i></div><h3 class="text-xl font-bold mb-2">تواصل مع الإدارة</h3><p class="text-[var(--muted)] mb-6">لا توجد طريقة دفع لمبلغ <span class="text-[var(--red)] font-bold">$${total}</span></p><div class="flex gap-3 justify-center"><button class="btn-outline" onclick="go('home')">الرئيسية</button><button class="btn-red" onclick="go('contact')">تواصل معنا</button></div></div>`;
+  }
+}
+
+// ===== الفاتورة =====
+async function renderInvoice() {
+  const total = getCartTotal();
+  const info = { name: document.getElementById('chkName')?.value || '', discord: document.getElementById('chkDiscord')?.value || '', phone: document.getElementById('chkPhone')?.value || '' };
+  const code = document.getElementById('purchaseCode')?.value || 'لم يتم تقديم كود';
+  const user = JSON.parse(localStorage.getItem('ts_current') || 'null');
+  const orderItems = cart.map(c => { const p = cachedProducts.find(x => x.id === c.id); return p ? { name: p.name, price: getPrice(p) } : null; }).filter(Boolean);
+
+  const result = await apiPost('/orders', {
+    userId: user?.email || 'زائر', userName: info.name, discord: info.discord, phone: info.phone,
+    items: orderItems, total, discount: appliedDiscount?.percent || 0, purchaseCode: code
+  });
+
+  const orderId = result?.orderId || 'TS-' + Date.now().toString(36).toUpperCase();
+  cart = []; localStorage.setItem('ts_cart', '[]'); updateCartBadge(); appliedDiscount = null;
+
+  document.getElementById('invoiceCard').innerHTML = `
+    <div class="text-center mb-8"><div class="w-20 h-20 rounded-full bg-green-600/20 flex items-center justify-center mx-auto mb-4"><i class="fas fa-check text-4xl text-green-400"></i></div><h2 class="text-2xl font-bold">تم استلام طلبك</h2></div>
+    <div class="bg-[var(--bg)] rounded-xl p-5 mb-6 space-y-3 text-sm">
+      <div class="flex justify-between"><span class="text-[var(--muted)]">رقم الطلب</span><span class="font-bold">${orderId}</span></div>
+      <div class="flex justify-between"><span class="text-[var(--muted)]">الاسم</span><span>${info.name}</span></div>
+      <div class="flex justify-between"><span class="text-[var(--muted)]">الديسكورد</span><span>${info.discord}</span></div>
+      <div class="flex justify-between"><span class="text-[var(--muted)]">الهاتف</span><span>${info.phone}</span></div>
+      <div class="flex justify-between"><span class="text-[var(--muted)]">كود الشراء</span><span class="font-mono">${code}</span></div>
+      <div class="flex justify-between"><span class="text-[var(--muted)]">الحالة</span><span class="text-yellow-400">قيد المراجعة</span></div>
+      <hr class="border-[var(--border)]">
+      ${orderItems.map(i => `<div class="flex justify-between text-xs text-[var(--muted)]"><span>${i.name}</span><span>$${i.price}</span></div>`).join('')}
+      <div class="flex justify-between font-bold text-lg"><span>المجموع</span><span class="text-[var(--red)]">$${total}</span></div>
+    </div>
+    <div class="bg-[var(--bg)] rounded-xl p-5 mb-6 text-center">
+      <h3 class="font-bold mb-3">قيم تجربتك</h3>
+      <div class="star-rating flex justify-center gap-2 mb-3" id="invoiceStars">${[1,2,3,4,5].map(i => `<i class="fas fa-star text-[var(--border)]" data-star="${i}" onclick="setInvoiceStar(${i})" onmouseover="hoverInvoiceStar(${i})" onmouseout="resetInvoiceStar()"></i>`).join('')}</div>
+      <textarea class="input-field text-sm h-16 resize-none" id="invoiceReview" placeholder="اكتب تقييمك (اختياري)..."></textarea>
+      <button class="btn-red w-full py-2 mt-3 text-sm" onclick="submitInvoiceReview('${orderId}')">إرسال التقييم</button>
+    </div>
+    <a href="https://discord.gg/tsstore" target="_blank" class="btn-red w-full py-3 text-lg flex items-center justify-center gap-2"><i class="fab fa-discord"></i>دخول الديسكورد</a>
+    <button class="btn-outline w-full py-3 mt-3" onclick="go('home')">العودة للرئيسية</button>`;
+  window._invoiceRating = 0;
+}
+
+function setInvoiceStar(n) { window._invoiceRating = n; document.querySelectorAll('#invoiceStars i').forEach((s, i) => s.style.color = i < n ? '#facc15' : 'var(--border)'); }
+function hoverInvoiceStar(n) { document.querySelectorAll('#invoiceStars i').forEach((s, i) => s.style.color = i < n ? '#facc15' : 'var(--border)'); }
+function resetInvoiceStar() { document.querySelectorAll('#invoiceStars i').forEach((s, i) => s.style.color = i < window._invoiceRating ? '#facc15' : 'var(--border)'); }
+
+async function submitInvoiceReview(oid) {
+  const r = window._invoiceRating, txt = document.getElementById('invoiceReview').value.trim();
+  if (!r) { showToast('يرجى اختيار عدد النجوم'); return; }
+  await apiPut('/orders/' + oid + '/review', { rating: r, text: txt });
+  if (txt || r >= 4) { await apiPost('/reviews', { name: 'عميل', rating: r, text: txt || 'تقييم بدون نص' }); cachedReviews = await apiGet('/reviews') || []; }
+  showToast('شكراً لتقييمك!');
+  document.querySelector('#invoiceCard .star-rating')?.closest('div')?.remove();
+}
+
+// ===== التقييمات =====
+async function renderReviews() {
+  cachedReviews = await apiGet('/reviews') || [];
+  document.getElementById('reviewsGrid').innerHTML = cachedReviews.map(r => `
+    <div class="card p-6">
+      <div class="flex items-center gap-3 mb-3"><div class="w-10 h-10 rounded-full bg-[var(--red)] flex items-center justify-center font-bold">${r.name[0]}</div><div><div class="font-bold text-sm">${r.name}</div><div class="text-xs text-[var(--muted)]">${r.date}</div></div></div>
+      <div class="mb-3">${'<i class="fas fa-star text-yellow-400 text-sm"></i>'.repeat(r.rating)}${'<i class="fas fa-star text-[var(--border)] text-sm"></i>'.repeat(5 - r.rating)}</div>
+      <p class="text-sm text-[var(--muted)] leading-relaxed">${r.text}</p>
+    </div>`).join('');
+}
+
+// ===== العروض =====
+async function renderOffers() {
+  cachedProducts = await apiGet('/products') || [];
+  const prods = cachedProducts.filter(p => p.discount), grid = document.getElementById('offersGrid'), noO = document.getElementById('noOffers');
+  if (!prods.length) { grid.innerHTML = ''; noO.style.display = 'block'; return; }
+  noO.style.display = 'none';
+  grid.innerHTML = prods.map(p => { const np = getPrice(p), img = (p.images && p.images[0]) || '';
+    let dur = ''; if (p.discountDuration) dur = `<div class="mt-3 inline-flex items-center gap-2 bg-[var(--bg)] rounded-lg px-3 py-1.5 text-xs"><i class="fas fa-clock text-[var(--red)]"></i><span>متبقي ${p.discountDuration}</span></div>`;
+    return `<div class="card relative group cursor-pointer" onclick="viewProduct(${p.id})"><div class="discount-badge">-${p.discount}%</div><div class="relative"><img src="${img}" class="w-full h-40 object-cover"></div><div class="p-4"><h3 class="font-bold text-sm mb-2 truncate">${p.name}</h3><div class="flex items-center gap-2"><span class="font-bold text-[var(--red)]">$${np}</span><span class="text-xs text-[var(--muted)] line-through">$${p.price}</span></div>${dur}</div></div>`;
+  }).join('');
+}
+
+// ===== الطلبات =====
+async function renderOrders() {
+  const user = JSON.parse(localStorage.getItem('ts_current') || 'null');
+  if (!user) { document.getElementById('ordersList').innerHTML = ''; document.getElementById('noOrders').style.display = 'block'; return; }
+  const all = await apiGet('/orders') || [];
+  const orders = all.filter(o => o.user_id === user.email);
+  if (!orders.length) { document.getElementById('ordersList').innerHTML = ''; document.getElementById('noOrders').style.display = 'block'; return; }
+  document.getElementById('noOrders').style.display = 'none';
+  document.getElementById('ordersList').innerHTML = orders.map(o => {
+    const items = typeof o.items === 'string' ? JSON.parse(o.items) : o.items;
+    return `<div class="card p-5 mb-4">
+      <div class="flex justify-between items-start mb-3"><div><span class="font-bold">${o.id}</span><span class="text-xs text-[var(--muted)] mr-2">${o.created_at ? new Date(o.created_at).toLocaleString('ar-EG') : ''}</span></div><span class="text-xs px-3 py-1 rounded-full ${o.status === 'قيد المراجعة' ? 'bg-yellow-600/20 text-yellow-400' : o.status === 'مكتمل' ? 'bg-green-600/20 text-green-400' : 'bg-red-600/20 text-red-400'}">${o.status}</span></div>
+      <div class="text-sm text-[var(--muted)]">${items.map(i => i.name).join(' • ')}</div>
+      <div class="flex justify-between items-center mt-3"><span class="font-bold text-[var(--red)]">$${o.total}</span>${o.rating ? `<div>${'<i class="fas fa-star text-yellow-400 text-xs"></i>'.repeat(o.rating)}</div>` : ''}</div>
+    </div>`;
+  }).join('');
+}
+
+// ===== تسجيل الدخول =====
+async function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim(), pass = document.getElementById('loginPass').value;
+  if (!email || !pass) { showToast('يرجى ملء جميع الحقول'); return; }
+  const btn = document.getElementById('loginBtn'); btn.disabled = true; btn.textContent = 'جاري التحقق...';
+  const result = await apiPost('/login', { email, password: pass });
+  btn.disabled = false; btn.textContent = 'تسجيل الدخول';
+  if (result.success) {
+    localStorage.setItem('ts_current', JSON.stringify(result.user));
+    updateAuthUI(); showToast('مرحباً ' + result.user.name);
+    if (result.user.role === 'admin' || result.user.role === 'staff') go('dashboard'); else go('home');
+  } else { showToast(result.error || 'بيانات غير صحيحة'); }
+}
+
+async function doRegister() {
+  const name = document.getElementById('regName').value.trim(), email = document.getElementById('regEmail').value.trim(), pass = document.getElementById('regPass').value;
+  if (!name || !email || !pass) { showToast('يرجى ملء جميع الحقول'); return; }
+  const btn = document.getElementById('regBtn'); btn.disabled = true; btn.textContent = 'جاري التسجيل...';
+  const result = await apiPost('/register', { name, email, password: pass });
+  btn.disabled = false; btn.textContent = 'إنشاء الحساب';
+  if (result.success) { showToast('تم إنشاء الحساب! سجل دخولك'); go('login'); }
+  else showToast(result.error || 'حدث خطأ');
+}
+
+function logout() { localStorage.removeItem('ts_current'); updateAuthUI(); showToast('تم تسجيل الخروج'); go('home'); }
+
+function updateAuthUI() {
+  const user = JSON.parse(localStorage.getItem('ts_current') || 'null');
+  const out = document.getElementById('loggedOutMenu'), inn = document.getElementById('loggedInMenu'), ab = document.getElementById('adminPanelBtn'), ns = document.getElementById('accountName');
+  if (user) { out.style.display = 'none'; inn.style.display = 'block'; ns.textContent = user.name; ab.style.display = (user.role === 'admin' || user.role === 'staff') ? 'block' : 'none'; }
+  else { out.style.display = 'block'; inn.style.display = 'none'; ab.style.display = 'none'; ns.textContent = 'الحساب'; }
+}
+updateAuthUI();
+
+// ===== التواصل =====
+async function sendContact() {
+  const n = document.getElementById('contactName').value.trim(), e = document.getElementById('contactEmail').value.trim(), m = document.getElementById('contactMsg').value.trim();
+  if (!n || !e || !m) { showToast('يرجى ملء جميع الحقول'); return; }
+  await apiPost('/contacts', { name: n, email: e, message: m });
+  showToast('تم إرسال رسالتك بنجاح!');
+  document.getElementById('contactName').value = ''; document.getElementById('contactEmail').value = ''; document.getElementById('contactMsg').value = '';
+}
+
+// =============================================================
+// ===== لوحة التحكم =====
+// =============================================================
+const PERMS = ['الإحصائيات', 'الطلبات', 'المنتجات', 'الموظفين', 'الأعضاء', 'أكواد الخصم', 'طرق الدفع', 'التقييمات', 'الإعدادات'];
+const TABS = ['stats', 'orders', 'products', 'staff', 'members', 'codes', 'payments', 'dashReviews', 'settings'];
+
+function canAccess(t) {
+  const u = JSON.parse(localStorage.getItem('ts_current') || 'null');
+  if (!u) return false;
+  if (u.role === 'admin') return true;
+  const i = TABS.indexOf(t);
+  return u.role === 'staff' && u.permissions && u.permissions[i];
+}
+
+async function showDashTab(tab) {
+  const el = document.getElementById('dashContent');
+  if (!canAccess(tab)) { el.innerHTML = '<div class="text-center py-10 text-[var(--muted)]"><i class="fas fa-lock text-4xl mb-3"></i><p>ليس لديك صلاحية</p></div>'; return; }
+  const fn = { stats: renderDashStats, orders: renderDashOrders, products: renderDashProducts, staff: renderDashStaff, members: renderDashMembers, codes: renderDashCodes, payments: renderDashPayments, dashReviews: renderDashReviews, settings: renderDashSettings };
+  if (fn[tab]) await fn[tab](el);
+}
+
+// --- الإحصائيات ---
+async function renderDashStats(el) {
+  const [orders, users] = await Promise.all([apiGet('/orders'), apiGet('/users')]);
+  const rev = (orders || []).reduce((s, o) => s + parseFloat(o.total), 0);
+  el.innerHTML = `<h2 class="text-xl font-bold mb-6"><i class="fas fa-chart-bar text-[var(--red)] ml-2"></i>الإحصائيات</h2>
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+    <div class="stat-card"><i class="fas fa-box text-[var(--red)] text-2xl mb-2"></i><div class="text-2xl font-black">${cachedProducts.length}</div><div class="text-xs text-[var(--muted)]">المنتجات</div></div>
+    <div class="stat-card"><i class="fas fa-receipt text-[var(--red)] text-2xl mb-2"></i><div class="text-2xl font-black">${(orders || []).length}</div><div class="text-xs text-[var(--muted)]">الطلبات</div></div>
+    <div class="stat-card"><i class="fas fa-users text-[var(--red)] text-2xl mb-2"></i><div class="text-2xl font-black">${(users || []).length}</div><div class="text-xs text-[var(--muted)]">الأعضاء</div></div>
+    <div class="stat-card"><i class="fas fa-dollar-sign text-[var(--red)] text-2xl mb-2"></i><div class="text-2xl font-black">$${rev}</div><div class="text-xs text-[var(--muted)]">المبيعات</div></div>
+  </div>`;
+}
+
+// --- الطلبات ---
+async function renderDashOrders(el) {
+  const orders = await apiGet('/orders') || [];
+  el.innerHTML = `<h2 class="text-xl font-bold mb-6"><i class="fas fa-receipt text-[var(--red)] ml-2"></i>الطلبات (${orders.length})</h2>
+  ${!orders.length ? '<div class="text-center py-10 text-[var(--muted)]"><p>لا توجد</p></div>' :
+  orders.map(o => { const items = typeof o.items === 'string' ? JSON.parse(o.items) : (o.items || []); return `<div class="bg-[var(--bg)] rounded-xl p-5 mb-3"><div class="flex justify-between items-start mb-2"><div><span class="font-bold">${o.id}</span><span class="text-xs text-[var(--muted)] mr-2">${o.user_name}</span></div><div class="flex gap-2"><span class="text-xs px-2 py-0.5 rounded-full ${o.status === 'قيد المراجعة' ? 'bg-yellow-600/20 text-yellow-400' : 'bg-green-600/20 text-green-400'}">${o.status}</span><button class="btn-outline text-xs px-3 py-1" onclick="updateOrderSt('${o.id}','مكتمل')">مكتمل</button><button class="btn-outline text-xs px-3 py-1" onclick="updateOrderSt('${o.id}','مرفوض')">مرفوض</button></div></div><div class="text-sm text-[var(--muted)]">${items.map(i => i.name).join(' • ')}</div><div class="font-bold text-[var(--red)] mt-2">$${o.total}</div></div>`; }).join('')}`;
+}
+async function updateOrderSt(id, st) { await apiPut('/orders/' + id + '/status', { status: st }); showToast('تم التحديث'); showDashTab('orders'); }
+
+// --- المنتجات ---
+async function renderDashProducts(el) {
+  cachedProducts = await apiGet('/products') || [];
+  el.innerHTML = `<div class="flex justify-between items-center mb-6"><h2 class="text-xl font-bold"><i class="fas fa-box text-[var(--red)] ml-2"></i>المنتجات (${cachedProducts.length})</h2><button class="btn-red text-sm" onclick="openProductPanel()"><i class="fas fa-plus ml-2"></i>إضافة</button></div>
+  <div class="space-y-3">${cachedProducts.map(p => { const img = (p.images && p.images[0]) || ''; return `<div class="bg-[var(--bg)] rounded-xl p-4 flex items-center gap-4"><img src="${img}" class="w-14 h-14 rounded-lg object-cover"><div class="flex-1 min-w-0"><div class="font-bold text-sm truncate">${p.name}</div><div class="text-xs text-[var(--muted)]">${p.category === 'maps' ? 'خريطة' : 'سيارة'}${p.discount ? ' • خصم ' + p.discount + '%' : ''}</div></div><div class="font-bold text-[var(--red)] text-sm">$${getPrice(p)}</div><div class="flex gap-2"><button class="w-8 h-8 rounded-lg bg-blue-600/20 text-blue-400 flex items-center justify-center text-xs" onclick='openProductPanel(${JSON.stringify(p).replace(/'/g, "&#39;")})'><i class="fas fa-edit"></i></button><button class="w-8 h-8 rounded-lg bg-red-600/20 text-[var(--red)] flex items-center justify-center text-xs" onclick="delProduct(${p.id})"><i class="fas fa-trash"></i></button></div></div>`; }).join('')}</div>`;
+}
+
+window._productImgs = ['', '', '', '', ''];
+function openProductPanel(edit) {
+  const p = edit || null;
+  const imgs = p ? (p.images || []) : ['', '', '', '', ''];
+  while (imgs.length < 5) imgs.push('');
+  window._productImgs = [...imgs];
+  window._editProductId = p ? p.id : null;
+  const durOpts = ['', '1 ساعة', '3 ساعات', '6 ساعات', '12 ساعة', '1 يوم', '3 أيام', 'أسبوع', 'أسبوعين', 'شهر'];
+  openPanel(`<div class="flex justify-between items-center mb-5"><h3 class="text-lg font-bold">${p ? 'تعديل' : 'إضافة'} منتج</h3><button onclick="closePanel()" class="text-[var(--muted)] hover:text-white"><i class="fas fa-times"></i></button></div>
+  <div class="space-y-4">
+    <div><label class="text-sm font-semibold mb-1 block">اسم المنتج</label><input type="text" class="input-field" id="apName" value="${p ? p.name : ''}"></div>
+    <div><label class="text-sm font-semibold mb-1 block">السعر ($)</label><input type="number" class="input-field" id="apPrice" value="${p ? p.price : ''}"></div>
+    <div><label class="text-sm font-semibold mb-1 block">الفئة</label><select class="input-field" id="apCat"><option value="maps" ${p?.category === 'maps' ? 'selected' : ''}>خرائط</option><option value="cars" ${p?.category === 'cars' ? 'selected' : ''}>سيارات</option></select></div>
+    <div><label class="text-sm font-semibold mb-1 block">الوصف</label><textarea class="input-field h-20 resize-none" id="apDesc">${p ? p.desc : ''}</textarea></div>
+    <div><label class="text-sm font-semibold mb-1 block">المميزات (كل واحدة بسطر)</label><textarea class="input-field h-20 resize-none" id="apFeats">${p ? (p.features || []).join('\n') : ''}</textarea></div>
+    <div><label class="text-sm font-semibold mb-2 block">صور المنتج (5 كحد أقصى)</label><div class="grid grid-cols-5 gap-2">${[0,1,2,3,4].map(i => `<div class="img-slot ${imgs[i] ? 'filled' : ''}" onclick="openImgInput(${i})" id="slot${i}">${imgs[i] ? `<img src="${imgs[i]}"><button class="remove-img" onclick="event.stopPropagation();clearImgSlot(${i})"><i class="fas fa-times"></i></button>` : '<i class="fas fa-plus text-[var(--muted)] text-lg mb-1"></i><span class="text-[10px] text-[var(--muted)]">صورة</span>'}</div>`).join('')}</div></div>
+    <button class="btn-outline w-full" onclick="toggleDiscountFields()"><i class="fas fa-tag ml-2"></i>خصم</button>
+    <div id="discountFields" style="display:${p?.discount ? 'block' : 'none'}" class="bg-[var(--bg)] rounded-xl p-4 space-y-3">
+      <div><label class="text-sm font-semibold mb-1 block">السعر بعد الخصم ($)</label><input type="number" class="input-field" id="apDiscPrice" value="${p ? getPrice(p) : ''}"></div>
+      <div><label class="text-sm font-semibold mb-1 block">مدة العرض</label><select class="input-field" id="apDuration">${durOpts.map(d => `<option value="${d}" ${p?.discountDuration === d ? 'selected' : ''}>${d || 'بدون مدة'}</option>`).join('')}</select></div>
+    </div>
+    <button class="btn-red w-full py-3" onclick="saveProduct()">${p ? 'حفظ التعديلات' : 'إضافة المنتج'}</button>
+  </div>`);
+}
+
+function openImgInput(i) {
+  window._activeImgSlot = i;
+  openPanel(`<div class="flex justify-between items-center mb-5"><h3 class="text-lg font-bold">إضافة صورة</h3><button onclick="closePanel()" class="text-[var(--muted)] hover:text-white"><i class="fas fa-times"></i></button></div>
+  <div class="space-y-4">
+    <div><label class="text-sm font-semibold mb-1 block">رابط الصورة</label><input type="text" class="input-field" id="panelImgUrl" placeholder="https://..."></div>
+    <div class="text-center text-sm text-[var(--muted)]">أو</div>
+    <div><label class="text-sm font-semibold mb-1 block">رفع من الجهاز</label><input type="file" accept="image/*" class="input-field" id="panelImgFile" onchange="handlePanelImg(this)"></div>
+    <div id="panelImgPreview" style="display:none"><img id="panelImgPrevImg" class="w-full h-40 object-cover rounded-xl"></div>
+    <button class="btn-red w-full py-3" onclick="confirmImgSlot()">تأكيد</button>
+  </div>`);
+  window._panelImgData = '';
+}
+function handlePanelImg(input) { const f = input.files[0]; if (!f) return; const r = new FileReader(); r.onload = e => { window._panelImgData = e.target.result; document.getElementById('panelImgPreview').style.display = 'block'; document.getElementById('panelImgPrevImg').src = e.target.result; }; r.readAsDataURL(f); }
+function confirmImgSlot() { const u = document.getElementById('panelImgUrl').value.trim(), d = window._panelImgData, img = u || d; if (!img) { showToast('أدخل رابط أو اختر صورة'); return; } window._productImgs[window._activeImgSlot] = img; closePanel(); openProductPanel(window._editProductId ? cachedProducts.find(p => p.id === window._editProductId) : null); }
+function clearImgSlot(i) { window._productImgs[i] = ''; openProductPanel(window._editProductId ? cachedProducts.find(p => p.id === window._editProductId) : null); }
+function toggleDiscountFields() { const f = document.getElementById('discountFields'); f.style.display = f.style.display === 'none' ? 'block' : 'none'; }
+
+async function saveProduct() {
+  const name = document.getElementById('apName').value.trim(), price = parseFloat(document.getElementById('apPrice').value), cat = document.getElementById('apCat').value, desc = document.getElementById('apDesc').value.trim(), feats = document.getElementById('apFeats').value.trim().split('\n').filter(f => f);
+  if (!name || !price || !desc) { showToast('يرجى ملء الحقول المطلوبة'); return; }
+  const images = window._productImgs.filter(x => x);
+  const hasDisc = document.getElementById('discountFields').style.display !== 'none';
+  const discPrice = parseFloat(document.getElementById('apDiscPrice')?.value) || 0;
+  let discount = 0, discountDuration = '';
+  if (hasDisc && discPrice && discPrice < price) { discount = Math.round((1 - discPrice / price) * 100); discountDuration = document.getElementById('apDuration')?.value || ''; }
+
+  const body = { name, description: desc, category: cat, price, images, features: feats, discount, discountDuration };
+
+  if (window._editProductId) {
+    await apiPut('/products/' + window._editProductId, body);
+    showToast('تم تعديل المنتج');
+  } else {
+    await apiPost('/products', body);
+    showToast('تم إضافة المنتج');
+  }
+  cachedProducts = await apiGet('/products') || [];
+  closePanel(); showDashTab('products');
+}
+
+async function delProduct(id) { await apiDelete('/products/' + id); cachedProducts = await apiGet('/products') || []; showToast('تم الحذف'); showDashTab('products'); }
+
+// --- الموظفين ---
+async function renderDashStaff(el) {
+  const staff = await apiGet('/staff') || [];
+  el.innerHTML = `<div class="flex justify-between items-center mb-6"><h2 class="text-xl font-bold"><i class="fas fa-user-tie text-[var(--red)] ml-2"></i>الموظفين (${staff.length})</h2><button class="btn-red text-sm" onclick="openStaffPanel()"><i class="fas fa-plus ml-2"></i>إضافة</button></div>
+  ${!staff.length ? '<div class="text-center py-10 text-[var(--muted)]"><p>لا يوجد</p></div>' :
+  staff.map(s => `<div class="bg-[var(--bg)] rounded-xl p-4 mb-3 flex items-center gap-4"><div class="w-10 h-10 rounded-full bg-[var(--red)] flex items-center justify-center font-bold">${s.email[0].toUpperCase()}</div><div class="flex-1"><div class="font-bold text-sm">${s.email}</div><div class="text-xs text-[var(--muted)]">${PERMS.filter((_, j) => s.permissions && s.permissions[j]).join(' • ') || 'لا يوجد'}</div></div><button class="w-8 h-8 rounded-lg bg-red-600/20 text-[var(--red)] flex items-center justify-center text-xs" onclick="delStaff(${s.id})"><i class="fas fa-trash"></i></button></div>`).join('')}`;
+}
+function openStaffPanel() {
+  openPanel(`<div class="flex justify-between items-center mb-5"><h3 class="text-lg font-bold">إضافة موظف</h3><button onclick="closePanel()" class="text-[var(--muted)] hover:text-white"><i class="fas fa-times"></i></button></div>
+  <div class="space-y-4">
+    <div><label class="text-sm font-semibold mb-1 block">البريد</label><input type="email" class="input-field" id="staffEmail"></div>
+    <div><label class="text-sm font-semibold mb-1 block">كلمة المرور</label><input type="text" class="input-field" id="staffPass"></div>
+    <div><label class="text-sm font-semibold mb-2 block">الصلاحيات</label><div class="flex flex-wrap gap-2">${PERMS.map((p, i) => `<div class="permission-chip" onclick="this.classList.toggle('active')" data-perm="${i}"><i class="fas fa-check text-[10px]"></i>${p}</div>`).join('')}</div></div>
+    <button class="btn-red w-full py-3" onclick="saveStaff()">إضافة</button>
+  </div>`);
+}
+async function saveStaff() {
+  const email = document.getElementById('staffEmail').value.trim(), pass = document.getElementById('staffPass').value;
+  if (!email || !pass) { showToast('يرجى ملء الحقول'); return; }
+  const perms = new Array(9).fill(false); document.querySelectorAll('.permission-chip.active').forEach(c => { perms[parseInt(c.dataset.perm)] = true; });
+  await apiPost('/staff', { email, password: pass, permissions: perms }); closePanel(); showToast('تم الإضافة'); showDashTab('staff');
+}
+async function delStaff(id) { await apiDelete('/staff/' + id); showToast('تم الحذف'); showDashTab('staff'); }
+
+// --- الأعضاء ---
+async function renderDashMembers(el) {
+  const users = await apiGet('/users') || [];
+  el.innerHTML = `<h2 class="text-xl font-bold mb-6"><i class="fas fa-users text-[var(--red)] ml-2"></i>الأعضاء (${users.length})</h2>
+  ${!users.length ? '<div class="text-center py-10 text-[var(--muted)]"><p>لا يوجد</p></div>' :
+  users.map(u => `<div class="bg-[var(--bg)] rounded-xl p-4 mb-3 flex items-center gap-4"><div class="w-10 h-10 rounded-full bg-[var(--red)] flex items-center justify-center font-bold">${u.name[0]}</div><div class="flex-1"><div class="font-bold text-sm">${u.name}</div><div class="text-xs text-[var(--muted)]">${u.email} • ${u.joined_at || ''}</div></div></div>`).join('')}`;
+}
+
+// --- أكواد الخصم ---
+async function renderDashCodes(el) {
+  cachedDiscounts = await apiGet('/discounts') || [];
+  el.innerHTML = `<div class="flex justify-between items-center mb-6"><h2 class="text-xl font-bold"><i class="fas fa-ticket-alt text-[var(--red)] ml-2"></i>أكواد الخصم (${cachedDiscounts.length})</h2><button class="btn-red text-sm" onclick="openCodePanel()"><i class="fas fa-plus ml-2"></i>إضافة</button></div>
+  ${!cachedDiscounts.length ? '<div class="text-center py-10 text-[var(--muted)]"><p>لا توجد</p></div>' :
+  cachedDiscounts.map(c => `<div class="bg-[var(--bg)] rounded-xl p-4 mb-3 flex items-center gap-4"><div class="w-12 h-12 rounded-xl bg-[var(--red)]/10 flex items-center justify-center"><i class="fas fa-tag text-[var(--red)]"></i></div><div class="flex-1"><div class="font-bold font-mono">${c.code}</div><div class="text-xs text-[var(--muted)]">خصم ${c.percent}%</div></div><div class="flex gap-2"><button class="w-8 h-8 rounded-lg bg-blue-600/20 text-blue-400 flex items-center justify-center text-xs" onclick='openCodePanel(${JSON.stringify(c).replace(/'/g, "&#39;")},${c.id})'><i class="fas fa-edit"></i></button><button class="w-8 h-8 rounded-lg bg-red-600/20 text-[var(--red)] flex items-center justify-center text-xs" onclick="delCode(${c.id})"><i class="fas fa-trash"></i></button></div></div>`).join('')}`;
+}
+function openCodePanel(edit, editId) {
+  openPanel(`<div class="flex justify-between items-center mb-5"><h3 class="text-lg font-bold">${edit ? 'تعديل' : 'إضافة'} كود</h3><button onclick="closePanel()" class="text-[var(--muted)] hover:text-white"><i class="fas fa-times"></i></button></div>
+  <div class="space-y-4"><div><label class="text-sm font-semibold mb-1 block">الكود</label><input type="text" class="input-field font-mono" id="codeName" value="${edit ? edit.code : ''}"></div><div><label class="text-sm font-semibold mb-1 block">نسبة الخصم (%)</label><input type="number" class="input-field" id="codePercent" value="${edit ? edit.percent : ''}" min="1" max="99"></div><button class="btn-red w-full py-3" onclick="${edit ? `saveEditCode(${editId})` : 'saveNewCode()'}">${edit ? 'حفظ' : 'إضافة'}</button></div>`);
+}
+async function saveNewCode() { const code = document.getElementById('codeName').value.trim().toUpperCase(), p = parseInt(document.getElementById('codePercent').value); if (!code || !p) { showToast('يرجى ملء الحقول'); return; } await apiPost('/discounts', { code, percent: p }); closePanel(); showToast('تم الإضافة'); showDashTab('codes'); }
+async function saveEditCode(id) { await apiPut('/discounts/' + id, { code: document.getElementById('codeName').value.trim().toUpperCase(), percent: parseInt(document.getElementById('codePercent').value) }); closePanel(); showToast('تم التعديل'); showDashTab('codes'); }
+async function delCode(id) { await apiDelete('/discounts/' + id); showToast('تم الحذف'); showDashTab('codes'); }
+
+// --- طرق الدفع ---
+async function renderDashPayments(el) {
+  cachedPayments = await apiGet('/payments') || [];
+  el.innerHTML = `<div class="flex justify-between items-center mb-6"><h2 class="text-xl font-bold"><i class="fas fa-credit-card text-[var(--red)] ml-2"></i>طرق الدفع (${cachedPayments.length})</h2><button class="btn-red text-sm" onclick="openPayPanel()"><i class="fas fa-plus ml-2"></i>إضافة</button></div>
+  ${!cachedPayments.length ? '<div class="text-center py-10 text-[var(--muted)]"><p>لا توجد</p></div>' :
+  cachedPayments.map(p => `<div class="bg-[var(--bg)] rounded-xl p-4 mb-3 flex items-center gap-4"><div class="w-12 h-12 rounded-xl bg-[var(--red)]/10 flex items-center justify-center"><i class="fas fa-credit-card text-[var(--red)]"></i></div><div class="flex-1"><div class="font-bold">${p.name}</div><div class="text-xs text-[var(--muted)]">السعر: $${p.price}</div></div><div class="flex gap-2"><button class="w-8 h-8 rounded-lg bg-blue-600/20 text-blue-400 flex items-center justify-center text-xs" onclick='openPayPanel(${JSON.stringify(p).replace(/'/g, "&#39;")},${p.id})'><i class="fas fa-edit"></i></button><button class="w-8 h-8 rounded-lg bg-red-600/20 text-[var(--red)] flex items-center justify-center text-xs" onclick="delPay(${p.id})"><i class="fas fa-trash"></i></button></div></div>`).join('')}`;
+}
+function openPayPanel(edit, editId) {
+  openPanel(`<div class="flex justify-between items-center mb-5"><h3 class="text-lg font-bold">${edit ? 'تعديل' : 'إضافة'} طريقة دفع</h3><button onclick="closePanel()" class="text-[var(--muted)] hover:text-white"><i class="fas fa-times"></i></button></div>
+  <div class="space-y-4"><div><label class="text-sm font-semibold mb-1 block">الاسم</label><input type="text" class="input-field" id="payName" value="${edit ? edit.name : ''}"></div><div><label class="text-sm font-semibold mb-1 block">السعر ($)</label><input type="number" class="input-field" id="payPrice" value="${edit ? edit.price : ''}"></div><div><label class="text-sm font-semibold mb-1 block">الرابط</label><input type="text" class="input-field" id="payLink" value="${edit ? edit.link : ''}"></div><button class="btn-red w-full py-3" onclick="${edit ? `saveEditPay(${editId})` : 'saveNewPay()'}">${edit ? 'حفظ' : 'إضافة'}</button></div>`);
+}
+async function saveNewPay() { const n = document.getElementById('payName').value.trim(), pr = parseFloat(document.getElementById('payPrice').value), l = document.getElementById('payLink').value.trim(); if (!n || !pr || !l) { showToast('يرجى ملء الحقول'); return; } await apiPost('/payments', { name: n, price: pr, link: l }); closePanel(); showToast('تم الإضافة'); showDashTab('payments'); }
+async function saveEditPay(id) { await apiPut('/payments/' + id, { name: document.getElementById('payName').value.trim(), price: parseFloat(document.getElementById('payPrice').value), link: document.getElementById('payLink').value.trim() }); closePanel(); showToast('تم التعديل'); showDashTab('payments'); }
+async function delPay(id) { await apiDelete('/payments/' + id); showToast('تم الحذف'); showDashTab('payments'); }
+
+// --- التقييمات (لوحة التحكم) ---
+async function renderDashReviews(el) {
+  cachedReviews = await apiGet('/reviews') || [];
+  el.innerHTML = `<div class="flex justify-between items-center mb-6"><h2 class="text-xl font-bold"><i class="fas fa-star text-[var(--red)] ml-2"></i>التقييمات (${cachedReviews.length})</h2><button class="btn-red text-sm" onclick="openReviewPanel()"><i class="fas fa-plus ml-2"></i>إضافة</button></div>
+  ${!cachedReviews.length ? '<div class="text-center py-10 text-[var(--muted)]"><p>لا توجد</p></div>' :
+  cachedReviews.map(r => `<div class="bg-[var(--bg)] rounded-xl p-4 mb-3 flex items-center gap-4"><div class="w-10 h-10 rounded-full bg-[var(--red)] flex items-center justify-center font-bold text-sm">${r.name[0]}</div><div class="flex-1"><div class="font-bold text-sm">${r.name} <span class="text-yellow-400 text-xs">${'<i class="fas fa-star"></i>'.repeat(r.rating)}</span></div><div class="text-xs text-[var(--muted)]">${r.text}</div></div><div class="flex gap-2"><button class="w-8 h-8 rounded-lg bg-blue-600/20 text-blue-400 flex items-center justify-center text-xs" onclick='openReviewPanel(${JSON.stringify(r).replace(/'/g, "&#39;")},${r.id})'><i class="fas fa-edit"></i></button><button class="w-8 h-8 rounded-lg bg-red-600/20 text-[var(--red)] flex items-center justify-center text-xs" onclick="delReview(${r.id})"><i class="fas fa-trash"></i></button></div></div>`).join('')}`;
+}
+function openReviewPanel(edit, editId) {
+  openPanel(`<div class="flex justify-between items-center mb-5"><h3 class="text-lg font-bold">${edit ? 'تعديل' : 'إضافة'} تقييم</h3><button onclick="closePanel()" class="text-[var(--muted)] hover:text-white"><i class="fas fa-times"></i></button></div>
+  <div class="space-y-4">
+    <div><label class="text-sm font-semibold mb-1 block">الاسم</label><input type="text" class="input-field" id="revName" value="${edit ? edit.name : ''}"></div>
+    <div><label class="text-sm font-semibold mb-2 block">التقييم</label><div class="star-rating flex gap-2" id="revStars">${[1,2,3,4,5].map(i => `<i class="fas fa-star ${edit && i <= edit.rating ? 'text-yellow-400' : 'text-[var(--border)]'}" data-star="${i}" onclick="setRevStar(${i})" onmouseover="hoverRevStar(${i})" onmouseout="resetRevStar()"></i>`).join('')}</div></div>
+    <div><label class="text-sm font-semibold mb-1 block">النص</label><textarea class="input-field h-20 resize-none" id="revText">${edit ? edit.text : ''}</textarea></div>
+    <button class="btn-red w-full py-3" onclick="${edit ? `saveEditReview(${editId})` : 'saveNewReview()'}">${edit ? 'حفظ' : 'إضافة'}</button>
+  </div>`);
+  window._revRating = edit ? edit.rating : 0;
+}
+function setRevStar(n) { window._revRating = n; document.querySelectorAll('#revStars i').forEach((s, i) => s.style.color = i < n ? '#facc15' : 'var(--border)'); }
+function hoverRevStar(n) { document.querySelectorAll('#revStars i').forEach((s, i) => s.style.color = i < n ? '#facc15' : 'var(--border)'); }
+function resetRevStar() { document.querySelectorAll('#revStars i').forEach((s, i) => s.style.color = i < window._revRating ? '#facc15' : 'var(--border)'); }
+async function saveNewReview() { const n = document.getElementById('revName').value.trim(), t = document.getElementById('revText').value.trim(); if (!n || !window._revRating) { showToast('يرجى ملء الحقول'); return; } await apiPost('/reviews', { name: n, rating: window._revRating, text: t }); closePanel(); showToast('تم الإضافة'); showDashTab('dashReviews'); }
+async function saveEditReview(id) { await apiPut('/reviews/' + id, { name: document.getElementById('revName').value.trim(), rating: window._revRating, text: document.getElementById('revText').value.trim() }); closePanel(); showToast('تم التعديل'); showDashTab('dashReviews'); }
+async function delReview(id) { await apiDelete('/reviews/' + id); showToast('تم الحذف'); showDashTab('dashReviews'); }
+
+// --- الإعدادات ---
+async function renderDashSettings(el) {
+  const s = cachedSettings;
+  el.innerHTML = `<h2 class="text-xl font-bold mb-6"><i class="fas fa-cogs text-[var(--red)] ml-2"></i>الإعدادات</h2>
+  <div class="space-y-6 max-w-lg">
+    <div><label class="text-sm font-semibold mb-1 block">اسم الموقع</label><input type="text" class="input-field" id="setName" value="${s.siteName || ''}"></div>
+    <div><label class="text-sm font-semibold mb-2 block">صورة الموقع</label>
+      <div class="flex items-center gap-4 mb-3"><img src="${s.logoUrl || ''}" class="w-16 h-16 rounded-xl object-cover border border-[var(--border)]" id="setLogoPreview"></div>
+      <div><label class="text-xs text-[var(--muted)] mb-1 block">رابط الصورة</label><input type="text" class="input-field" id="setLogoUrl" value="${s.logoUrl || ''}" oninput="document.getElementById('setLogoPreview').src=this.value"></div>
+      <div class="text-center text-xs text-[var(--muted)] my-2">أو</div>
+      <div><label class="text-xs text-[var(--muted)] mb-1 block">رفع من الجهاز</label><input type="file" accept="image/*" class="input-field" id="setLogoFile" onchange="handleSettingsLogo(this)"></div>
+    </div>
+    <button class="btn-red w-full py-3" onclick="saveSettings()">حفظ الإعدادات</button>
+  </div>`;
+  window._settingsLogoData = '';
+}
+function handleSettingsLogo(input) { const f = input.files[0]; if (!f) return; const r = new FileReader(); r.onload = e => { window._settingsLogoData = e.target.result; document.getElementById('setLogoPreview').src = e.target.result; document.getElementById('setLogoUrl').value = ''; }; r.readAsDataURL(f); }
+async function saveSettings() {
+  const name = document.getElementById('setName').value.trim();
+  const url = document.getElementById('setLogoUrl').value.trim();
+  const fileData = window._settingsLogoData;
+  const logo = url || fileData || cachedSettings.logoUrl;
+  if (!name) { showToast('يرجى إدخال اسم الموقع'); return; }
+  await apiPut('/settings', { siteName: name, logoUrl: logo });
+  cachedSettings = { siteName: name, logoUrl: logo };
+  updateBranding(); showToast('تم حفظ الإعدادات'); showDashTab('settings');
+}
+
+// ===== تشغيل =====
+loadInitialData();
+</script>
+</body>
+</html>
