@@ -421,7 +421,7 @@ app.post('/api/contacts', async (req, res) => {
 
 // ===== تقديم موقع HTML =====
 app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'index.html'));
+  res.sendFile(path.join(__dirname,'public', 'index.html'));
 });
 
 // ===== تشغيل =====
